@@ -16,17 +16,19 @@ Ein Passkey gilt nur für den Hostnamen in `APP_URL`. Deshalb immer über `https
 
 ## Anwendung anlegen: Immobilienverwaltung
 
-1. In Pocket ID unter „Administration“ → „OIDC Clients“ → „Add OIDC Client“:
-   - Name: `Immobilien`
-   - Callback URL: `https://immobilien.vmtim.uk/auth/callback`
-   - „Public Client“ aus, „PKCE“ an
-2. Speichern. Pocket ID zeigt **Client ID** und **Client Secret** (das Secret nur einmal).
-3. Zugriff beschränken: unter „User Groups“ eine Gruppe `immobilien` anlegen, die berechtigten Benutzer hinzufügen und beim Client unter „Allowed User Groups“ nur diese Gruppe auswählen. Ohne Auswahl darf jeder Benutzer von Pocket ID die Anwendung nutzen.
-4. Im Stack `immobilien` die Werte eintragen, siehe [immobilien-stack](https://github.com/TimSchirrmacher/immobilien-stack#anmeldung):
+1. In Pocket ID „Administration“ → „Clients“ → „Add client“:
+   - **Name**: `Immobilien`
+   - **Client type**: `Confidential` lassen
+   - **Callback URL**: `https://immobilien.vmtim.uk/auth/callback`, genau so
+   - „Create client“
+2. Der Tab „General“ zeigt jetzt das **Client secret**, nur dieses eine Mal, und darunter unter „Connection details“ die **Client ID**. Beides kopieren. Ist das Secret verloren: Tab „Credentials“ → „Generate secret“.
+3. Optional im Tab „General“ den Schalter **PKCE** einschalten (auth nutzt PKCE immer) und unten „Save“.
+4. Tab „Access“: Ein neuer Client lässt **niemanden** hinein. Unter „Who can sign in“ bei „Selected groups“ die Gruppe der berechtigten Benutzer ankreuzen (vorher unter „Administration“ → „User Groups“ anlegen, z. B. `immobilien`, und dich hinzufügen) und unten „Save“.
+5. Im Stack `immobilien` die Werte eintragen, siehe [immobilien-stack](https://github.com/TimSchirrmacher/immobilien-stack#anmeldung):
 
    ```
    OIDC_CLIENT_ID=<Client ID>
-   OIDC_CLIENT_SECRET=<Client Secret>
+   OIDC_CLIENT_SECRET=<Client secret>
    ```
 
 Weitere Benutzer legt der Admin unter „Users“ an und schickt ihnen den Link zum Registrieren ihres Passkeys.
