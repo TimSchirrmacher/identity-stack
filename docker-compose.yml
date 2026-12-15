@@ -1,0 +1,53 @@
+# Identity Provider für die Anmeldung per OpenID Connect (OAuth 2.0). In Portainer als
+# eigenen Stack anlegen und die Werte aus .env.example unter "Environment variables"
+# eintragen. Benutzer, Gruppen und Anwendungen verwaltet man danach in der Weboberfläche.
+
+services:
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:${POCKET_ID_TAG:-v3.1.0}
+    restart: unless-stopped
+    environment:
+      APP_URL: https://${ID_HOST:-id.vmtim.uk}
+      # Schlüssel für gespeicherte Geheimnisse. Nie mehr ändern, sonst sind die Daten unlesbar.
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?fehlt}
+      # Traefik davor: echte IP der Nutzer im Audit-Log
+      TRUST_PROXY: "true"
+      ANALYTICS_DISABLED: "true"
+      TZ: "Europe/Berlin"
+    volumes:
+      # SQLite-Datenbank mit Benutzern, Passkeys und Anwendungen
+      - pocket-id-data:/app/data
+      - pocket-id-cache:/app/cache
+    tmpfs:
+      - /tmp
+    networks:
+      - proxy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 60s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.pocket-id-http.entrypoints=http"
+      - "traefik.http.routers.pocket-id-http.rule=Host(`${ID_HOST:-id.vmtim.uk}`)"
+      - "traefik.http.routers.pocket-id-http.middlewares=pocket-id-https-redirect"
+      - "traefik.http.middlewares.pocket-id-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.routers.pocket-id.entrypoints=https"
+      - "traefik.http.routers.pocket-id.rule=Host(`${ID_HOST:-id.vmtim.uk}`)"
+      - "traefik.http.routers.pocket-id.tls=true"
+      - "traefik.http.services.pocket-id.loadbalancer.server.port=1411"
+      - "traefik.docker.network=proxy"
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  pocket-id-data:
+  pocket-id-cache:
