@@ -10,7 +10,9 @@ Warum Pocket ID: Ein einziges Go-Programm auf einem Distroless-Image ohne Shell.
 2. In Portainer einen neuen Stack `identity` anlegen und den Inhalt von [docker-compose.yml](docker-compose.yml) einfügen.
 3. Unter „Environment variables“ `ENCRYPTION_KEY` eintragen, erzeugt mit `openssl rand -base64 32`. **Den Wert gut aufheben und nie ändern**: Ohne ihn sind die gespeicherten Daten unlesbar.
 4. „Deploy the stack“.
-5. `https://id.vmtim.uk/setup` öffnen, das Admin-Konto anlegen und einen Passkey registrieren. Danach unter „Mein Konto“ einen zweiten Passkey als Reserve hinzufügen, z. B. am Handy oder im Passwortmanager.
+5. Gleich danach `https://id.vmtim.uk` öffnen. Solange es kein Admin-Konto gibt, kommt „Set up Pocket ID“, und wer die Adresse erreicht, könnte es anlegen. Benutzername und E-Mail eintragen, „Create admin account“, dann „Add passkey“. Einen Passkey braucht man vorher nicht, er entsteht in diesem Schritt: am Handy, im Passwortmanager (z. B. Bitwarden/Vaultwarden), mit Windows Hello, Touch ID oder einem Sicherheitsschlüssel. Danach unter „My account“ → „Passkeys“ einen zweiten als Reserve hinzufügen.
+
+Ein Passkey gilt nur für den Hostnamen in `APP_URL`. Deshalb immer über `https://id.vmtim.uk` arbeiten, nie über IP und Port, und `ID_HOST` später nicht mehr ändern.
 
 ## Anwendung anlegen: Immobilienverwaltung
 
